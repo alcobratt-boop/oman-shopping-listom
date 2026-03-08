@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة مشتريات السوبر ماركت</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            background-color: #f4f7fc;
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #2d3e50;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .product-list, .shopping-cart {
+            margin-top: 20px;
+        }
+        .product-item, .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid #ccc;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .remove-btn {
+            background-color: #dc3545;
+        }
+        .remove-btn:hover {
+            background-color: #c82333;
+        }
+        .total-price {
+            font-weight: bold;
+            font-size: 18px;
+            color: #2d3e50;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .tax {
+            font-weight: bold;
+            font-size: 16px;
+            color: #2d3e50;
+            margin-top: 10px;
+            text-align: center;
+        }
+        .final-total {
+            font-weight: bold;
+            font-size: 18px;
+            color: #2d3e50;
+            margin-top: 10px;
+            text-align: center;
+        }
+        .exempt {
+            color: green;
+            font-weight: bold;
+        }
+        .checkout-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            margin-top: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+        .checkout-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>إدارة مشتريات السوبر ماركت</h1>
+
+    <div class="container">
+        <!-- قائمة المنتجات المتاحة -->
+        <div class="product-list">
+            <h3>المنتجات المتاحة:</h3>
+
+            <!-- خضروات وفواكه مع معفى من الضريبة -->
+            <div class="product-item">
+                <span>طماطم</span>
+                <input type="number" id="tomato-price" placeholder="أدخل السعر" />
+                <select id="tomato-unit">
+                    <option value="kg">كيلو</option>
+                    <option value="box">صندوق</option>
+                </select>
+                <button onclick="addToCart('طماطم', 'tomato', true)">إضافة إلى السلة</button>
+                <span class="exempt">معفى من الضريبة</span>
+            </div>
+            <div class="product-item">
+                <span>تفاح</span>
+                <input type="number" id="apple-price" placeholder="أدخل السعر" />
+                <select id="apple-unit">
+                    <option value="kg">كيلو</option>
+                    <option value="box">صندوق</option>
+                </select>
+                <button onclick="addToCart('تفاح', 'apple', true)">إضافة إلى السلة</button>
+                <span class="exempt">معفى من الضريبة</span>
+            </div>
+
+            <!-- الأرز -->
+            <div class="product-item">
+                <span>أرز</span>
+                <input type="number" id="rice-price" placeholder="أدخل السعر" />
+                <select id="rice-unit">
+                    <option value="kg">كيلو</option>
+                    <option value="box">صندوق</option>
+                </select>
+                <button onclick="addToCart('أرز', 'rice', false)">إضافة إلى السلة</button>
+            </div>
+
+            <!-- المياه -->
+            <div class="product-item">
+                <span>مياه</span>
+                <input type="number" id="water-price" placeholder="أدخل السعر" />
+                <select id="water-unit">
+                    <option value="bottle">زجاجة</option>
+                    <option value="box">صندوق</option>
+                </select>
+                <button onclick="addToCart('مياه', 'water', true)">إضافة إلى السلة</button>
+                <span class="exempt">معفى من الضريبة</span>
+            </div>
+
+            <!-- الألبان -->
+            <div class="product-item">
+                <span>حليب</span>
+                <input type="number" id="milk-price" placeholder="أدخل السعر" />
+                <select id="milk-unit">
+                    <option value="bottle">زجاجة</option>
+                    <option value="box">صندوق</option>
+                </select>
+                <button onclick="addToCart('حليب', 'milk', false)">إضافة إلى السلة</button>
+            </div>
+        </div>
+
+        <!-- سلة المشتريات -->
+        <div class="shopping-cart">
+            <h3>سلة المشتريات:</h3>
+            <div id="cart-items"></div>
+            <div class="total-price" id="total-price">إجمالي الفاتورة: 0.00 ريال عماني</div>
+            <div class="tax" id="tax">الضريبة: 0.00 ريال عماني</div>
+            <div class="final-total" id="final-total">الإجمالي بعد الضريبة: 0.00 ريال عماني</div>
+        </div>
+
+        <!-- زر إنهاء التسوق -->
+        <button class="checkout-btn" onclick="finishShopping()">إنهاء التسوق</button>
+    </div>
+
+    <script>
+        // سلة المشتريات
+        let cart = [];
+
+        // إضافة منتج إلى السلة
+        function addToCart(product, type, isTaxExempt) {
+            // الحصول على السعر المدخل والوحدة
+            const price = parseFloat(document.getElementById(`${type}-price`).value);
+            const unit = document.getElementById(`${type}-unit`).value;
+            
+            if (isNaN(price) || price <= 0) {
+                alert("يرجى إدخال سعر صالح للمنتج");
+                return;
+            }
+
+            // إضافة المنتج إلى السلة
+            cart.push({ product, price, unit, isTaxExempt });
+
+            // حفظ السلة في localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            // تحديث عرض السلة
+            updateCart();
+        }
+
+        // إزالة منتج من السلة
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCart();
+        }
+
+        // حساب الضريبة والإجمالي بعد الضريبة
+        function calculateTax(totalPrice) {
+            const taxRate = 0.05; // 5% ضريبة القيمة المضافة
+            const tax = totalPrice * taxRate;
+            const finalTotal = totalPrice + tax;
+            return { tax, finalTotal };
+        }
+
+        // تحديث عرض السلة وإجمالي الفاتورة
+        function updateCart() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const totalPriceContainer = document.getElementById('total-price');
+            const taxContainer = document.getElementById('tax');
+            const finalTotalContainer = document.getElementById('final-total');
+
+            // إعادة تعيين السلة
+            cartItemsContainer.innerHTML = '';
+
+            // إضافة المنتجات في السلة
+            let totalPrice = 0;
+            cart.forEach((item, index) => {
+                const cartItemDiv = document.createElement('div');
+                cartItemDiv.classList.add('cart-item');
+
+                cartItemDiv.innerHTML = `
+                    <span>${item.product} (${item.unit})</span>
+                    <span>${item.price} ريال عماني</span>
+                    <button class="remove-btn" onclick="removeFromCart(${index})">إزالة</button>
+                `;
+                cartItemsContainer.appendChild(cartItemDiv);
+                totalPrice += item.price;
+            });
+
+            // حساب الضريبة والإجمالي بعد الضريبة
+            let totalTax = 0;
+            let finalTotal = totalPrice;
+
+            // حساب الضريبة فقط للمنتجات الخاضعة لها
+            cart.forEach(item => {
+                if (!item.isTaxExempt) {
+                    totalTax += item.price * 0.05; // 5% ضريبة
+                }
+            });
+
+            // حساب الإجمالي بعد الضريبة
+            finalTotal += totalTax;
+
+            // تحديث إجمالي الفاتورة
+            totalPriceContainer.innerHTML = `إجمالي الفاتورة: ${totalPrice.toFixed(2)} ريال عماني`;
+            taxContainer.innerHTML = `الضريبة: ${totalTax.toFixed(2)} ريال عماني`;
+            finalTotalContainer.innerHTML = `الإجمالي بعد الضريبة: ${finalTotal.toFixed(2)} ريال عماني`;
+        }
+
+        // إنهاء التسوق وحفظ السلة
+        function finishShopping() {
+            alert('تم حفظ سلة التسوق! يمكنك العودة إليها في أي وقت.');
+            // حفظ السلة في localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        // استرجاع السلة من localStorage عند تحميل الصفحة
+        window.onload = function() {
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                updateCart();
+            }
+        }
+    </script>
+
+</body>
+</html>
